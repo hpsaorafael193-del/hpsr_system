@@ -27,7 +27,7 @@ html,
 body {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -452,65 +452,6 @@ button:active {
 .portal-input:focus { border-color: #7b2d1a; box-shadow: 0 0 0 3px rgba(123,45,26,.08); }
 
 
-/* Rolagem responsiva e natural para dispositivos por toque. */
-.hpsr-main-scroll,
-.hpsr-touch-scroll,
-[class*="overflow-y-auto"],
-[class*="overflow-auto"],
-[class*="overflow-x-auto"] {
-  -webkit-overflow-scrolling: touch;
-}
-
-@media (pointer: coarse) {
-  html,
-  body {
-    overscroll-behavior-y: auto;
-  }
-
-  .hpsr-main-scroll,
-  .hpsr-touch-scroll,
-  [class*="overflow-y-auto"],
-  [class*="overflow-auto"],
-  [class*="overflow-x-auto"] {
-    touch-action: pan-x pan-y pinch-zoom;
-    scrollbar-width: none;
-  }
-
-  .hpsr-main-scroll::-webkit-scrollbar,
-  .hpsr-touch-scroll::-webkit-scrollbar,
-  [class*="overflow-y-auto"]::-webkit-scrollbar,
-  [class*="overflow-auto"]::-webkit-scrollbar,
-  [class*="overflow-x-auto"]::-webkit-scrollbar {
-    width: 0;
-    height: 0;
-    display: none;
-  }
-
-  button,
-  a,
-  input,
-  select,
-  textarea {
-    touch-action: manipulation;
-  }
-}
-
-/* Monitores verticais, notebooks menores e tablets usam fluxo natural. */
-@media (max-width: 1279px) {
-  .hpsr-page,
-  .hpsr-fixed-page {
-    height: auto !important;
-    min-height: auto !important;
-    overflow: visible !important;
-  }
-
-  .hpsr-page > section:not(.fixed),
-  .hpsr-page > main:not(.fixed),
-  .hpsr-page > aside:not(.fixed) {
-    max-height: none !important;
-  }
-}
-
 @media (max-width: 767px) {
   .hpsr-page {
     gap: 0.75rem;
@@ -532,141 +473,72 @@ button:active {
   }
 }
 
-/* Calculadora: rolagem móvel contínua, inclusive quando o gesto começa sobre cards e botões. */
-@media (max-width: 1279px), (pointer: coarse) {
-  .hpsr-calculadora-page,
-  .hpsr-calculadora-page > .hpsr-page-scroll,
-  .hpsr-calculadora-page > .hpsr-page-scroll > section {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-    overscroll-behavior: auto !important;
-  }
-
-  .hpsr-calculadora-page .hpsr-calculadora-panel,
-  .hpsr-calculadora-page .hpsr-calculadora-scroll-region {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-    overscroll-behavior: auto !important;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y pinch-zoom;
-  }
-
-  .hpsr-calculadora-page button,
-  .hpsr-calculadora-page [role="button"],
-  .hpsr-calculadora-page article,
-  .hpsr-calculadora-page li {
-    touch-action: pan-y;
-  }
-
-  .hpsr-calculadora-page input,
-  .hpsr-calculadora-page select,
-  .hpsr-calculadora-page textarea {
-    touch-action: manipulation;
-  }
-}
-
-/* Rolagem touch unificada para todas as abas do painel.
-   Mantém cards/modais com recorte visual, mas impede que estruturas de desktop
-   capturem o gesto vertical em celulares, tablets e monitores estreitos. */
-@media (max-width: 1279px), (pointer: coarse) {
+/* Em telas estreitas ou por toque, a p?gina tem o fluxo vertical principal. */
+@media (width < 1280px), (pointer: coarse) {
   .hpsr-page,
   .hpsr-fixed-page,
   .hpsr-page > .hpsr-page-scroll,
-  .hpsr-page > section:not(.fixed),
-  .hpsr-page > main:not(.fixed),
-  .hpsr-page > aside:not(.fixed) {
+  .hpsr-calculadora-page > .hpsr-page-scroll > section,
+  .hpsr-calculadora-page :is(.hpsr-calculadora-panel, .hpsr-calculadora-scroll-region),
+  .hpsr-patients-scroll,
+  .hpsr-touch-scroll:not(:where(.fixed, .fixed *, [role="dialog"], [role="dialog"] *)),
+  .hpsr-exams-editor-viewport {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
-    overflow-y: visible !important;
-    overscroll-behavior-y: auto !important;
+    overflow: visible !important;
   }
 
-  .hpsr-page > .hpsr-page-scroll,
-  .hpsr-page > section:not(.fixed),
-  .hpsr-page > main:not(.fixed),
-  .hpsr-page > aside:not(.fixed),
-  .hpsr-page article,
-  .hpsr-page li,
-  .hpsr-page button,
-  .hpsr-page [role="button"],
-  .hpsr-page details,
-  .hpsr-page summary,
-  .hpsr-page label {
-    touch-action: pan-y;
-  }
-
-  .hpsr-page [class*="overflow-y-auto"],
-  .hpsr-page [class*="overflow-auto"] {
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y pinch-zoom;
-  }
-
-  .hpsr-page [class*="overflow-x-auto"] {
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x pan-y pinch-zoom;
-  }
-
-  .hpsr-page input,
-  .hpsr-page textarea,
-  .hpsr-page select,
-  .hpsr-page [contenteditable="true"] {
-    touch-action: manipulation;
-  }
-
-  /* Painéis de desktop que normalmente usam altura total deixam a página
-     principal assumir a rolagem no touch, sem afetar janelas fixas. */
-  .hpsr-page .hpsr-mobile-natural-flow,
-  .hpsr-page .hpsr-touch-scroll {
+  .hpsr-page > :is(section, main, aside):not(.fixed) {
     height: auto !important;
-    min-height: 0 !important;
     max-height: none !important;
-    overflow-y: visible !important;
   }
+
+  /* Listas que continuam rol?veis cedem o gesto vertical ao atingir o limite. */
+  .hpsr-page :is(.overflow-y-auto, .overflow-auto, .overflow-x-auto):not(:where(.fixed, .fixed *, [role="dialog"] *)) {
+    overscroll-behavior-y: auto;
+  }
+
+  .hpsr-trauma-page > section > aside { height: auto; }
 }
 
-/* Agenda do Médico: rolagem nativa. Não captura a roda do mouse quando o painel
-   chega ao início/fim, permitindo continuidade natural da página. */
+/* A agenda mant?m rolagem nativa e encadeada. */
 .hpsr-appointments-scroll {
   overflow-y: auto !important;
   overscroll-behavior-y: auto;
   scrollbar-gutter: stable;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
 }
 
-/* Meus Pacientes: conteúdo direto na página, sem contêiner-mãe decorativo.
-   Cabeçalhos e filtros ficam fixos; somente a carteira/histórico recebe rolagem. */
-.hpsr-patients-page {
-  height: calc(100dvh - 2.4rem) !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-}
-.hpsr-patients-page > .hpsr-topbar,
-.hpsr-patients-page > header,
-.hpsr-patients-page > nav { flex: 0 0 auto; }
-.hpsr-patients-scroll {
-  min-height: 0 !important;
-  max-height: none !important;
-  flex: 1 1 0%;
-  overflow-y: auto !important;
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
-  scrollbar-gutter: stable;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-}
-@media (max-width: 1023px) {
-  .hpsr-patients-page { height: auto !important; min-height: calc(100dvh - 1.9rem) !important; overflow: visible !important; }
-  .hpsr-patients-scroll { overflow: visible !important; }
-}
+/* Em desktop, somente a carteira/hist?rico de Meus Pacientes rola. */
+@media (min-width: 1280px) and (pointer: fine) {
+  .hpsr-page.hpsr-patients-page {
+    height: calc(100dvh - 2.4rem);
+    min-height: 0;
+    overflow: hidden;
+  }
 
+  .hpsr-patients-page > :is(.hpsr-topbar, header, nav) { flex: 0 0 auto; }
+
+  .hpsr-page.hpsr-patients-page > section.hpsr-patients-scroll {
+    flex: 1 1 0%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+  }
+
+  .hpsr-main-scroll--trauma {
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  .hpsr-main-scroll--trauma > .hpsr-main-content {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
 
 /* Editor clínico compartilhado por Exames e Documentos. Mantém a mesma
    geometria e comportamento visual para que edição, paginação e preview

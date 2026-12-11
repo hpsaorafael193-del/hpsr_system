@@ -85,28 +85,6 @@ const castCardTone: Record<CastStatus, { frame: string; strip: string }> = {
 };
 
 export default function TraumaPage() {
-  useEffect(() => {
-    const main = document.querySelector(".hpsr-dashboard-shell > main") as HTMLElement | null;
-    if (!main) return;
-
-    const previousOverflowY = main.style.overflowY;
-    const previousOverscrollBehavior = main.style.overscrollBehavior;
-    const desktopQuery = window.matchMedia("(min-width: 1280px)");
-
-    const syncPageScroll = () => {
-      main.style.overflowY = desktopQuery.matches ? "hidden" : previousOverflowY;
-      main.style.overscrollBehavior = desktopQuery.matches ? "none" : previousOverscrollBehavior;
-    };
-
-    syncPageScroll();
-    desktopQuery.addEventListener("change", syncPageScroll);
-
-    return () => {
-      desktopQuery.removeEventListener("change", syncPageScroll);
-      main.style.overflowY = previousOverflowY;
-      main.style.overscrollBehavior = previousOverscrollBehavior;
-    };
-  }, []);
   const [records, setRecords] = useState<CastRecord[]>(initialCastRecords);
   const [search, setSearch] = useState("");
   const [selectedRecord, setSelectedRecord] = useState<CastRecord | null>(null);

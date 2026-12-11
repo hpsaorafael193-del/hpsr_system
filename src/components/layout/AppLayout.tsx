@@ -119,7 +119,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }, [currentUserProfile.id]);
 
   return (
-    <div className={cn("hpsr-dashboard-shell hpsr-compact-type min-h-dvh overflow-x-hidden bg-hpsr-bg text-hpsr-text", refreshVisual && "hpsr-refreshed-panel", pathname === "/dashboard" && "hpsr-dashboard-landing")}>
+    <div className={cn("hpsr-dashboard-shell hpsr-compact-type min-h-dvh overflow-x-clip bg-hpsr-bg text-hpsr-text", refreshVisual && "hpsr-refreshed-panel", pathname === "/dashboard" && "hpsr-dashboard-landing")}>
       <Sidebar
         collapsed={collapsed}
         onToggle={() => setCollapsed((v) => !v)}
@@ -133,8 +133,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       <main
         className={cn(
-          "hpsr-main-scroll relative min-h-dvh min-w-0 overflow-x-hidden overflow-y-auto transition-all duration-300",
-          isTraumatologyFixedPage && "xl:h-dvh xl:min-h-0 xl:overflow-y-hidden",
+          "hpsr-main-scroll relative min-h-dvh min-w-0 overflow-x-clip transition-all duration-300",
+          isTraumatologyFixedPage && "hpsr-main-scroll--trauma",
           collapsed ? "lg:pl-[92px]" : "lg:pl-[292px]"
         )}
       >
@@ -144,12 +144,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_18%_16%,rgba(103,38,20,0.052),transparent_24rem),radial-gradient(circle_at_88%_12%,rgba(255,255,255,0.55),transparent_24rem),radial-gradient(circle_at_52%_100%,rgba(42,7,0,0.036),transparent_30rem)]" />
-        <div
-          className={cn(
-            "relative z-10 min-h-dvh min-w-0 overflow-visible px-[clamp(0.65rem,1.8vw,1.35rem)] pb-[clamp(0.85rem,1.45vw,1.2rem)] pt-[clamp(0.75rem,1.45vw,1.2rem)] max-lg:pt-3",
-            isTraumatologyFixedPage && "xl:h-dvh xl:min-h-0 xl:overflow-hidden"
-          )}
-        >
+        <div className="hpsr-main-content relative z-10 min-h-dvh min-w-0 px-[clamp(0.65rem,1.8vw,1.35rem)] pb-[clamp(0.85rem,1.45vw,1.2rem)] pt-[clamp(0.75rem,1.45vw,1.2rem)] max-lg:pt-3">
           {!hasPageTopbar && <div className="hpsr-topbar" aria-hidden="true" />}
           {children}
         </div>

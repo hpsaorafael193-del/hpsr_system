@@ -223,7 +223,7 @@ export function PatientAppointmentsPanel({ onSessionExpired, onOpenRecords, view
         {loading ? <div className="flex justify-center py-8"><Loader2 className="animate-spin text-hpsr-wine" /></div> : visibleAppointments.length === 0 ? (
           <p className="mt-4 rounded-[14px] border border-dashed border-hpsr-border bg-[#fffaf4] p-4 text-center text-sm font-semibold text-hpsr-muted">{view === "pending" ? "Nenhuma pendência relacionada às suas consultas." : "Nenhuma consulta marcada no momento."}</p>
         ) : (
-          <div className="mt-4 max-h-[420px] space-y-2 overflow-y-auto pr-1">
+          <div className="hpsr-touch-scroll mt-4 max-h-[420px] space-y-2 overflow-y-auto pr-1">
             {visibleAppointments.map((appointment) => {
               const isExpanded = expanded === appointment.id;
               const consultationRecords = appointment.consultationRecords || [];

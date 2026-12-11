@@ -721,7 +721,7 @@ function ConsultationOverview({ appointments, currentDoctorId, currentDoctorName
           </div>
         </div>
 
-        <div className="max-h-[520px] overflow-auto border-t border-[#e2d1c5]">
+        <div className="overflow-x-auto border-t [@media(min-width:1280px)_and_(pointer:fine)]:max-h-[520px] border-[#e2d1c5]">
           <table className="min-w-[980px] w-full border-collapse">
             <thead className="sticky top-0 z-10 bg-[#e9d7cb] shadow-[0_1px_0_#d7c0b1]">
               <tr className="border-b border-[#e6d7cd] text-left">
