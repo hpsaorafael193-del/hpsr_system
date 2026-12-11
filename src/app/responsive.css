@@ -22,3 +22,11 @@
 @media(min-width:1920px) {
  .hpsr-exams-page .hpsr-exams-workspace,.hpsr-documents-page .hpsr-documents-workspace { grid-template-columns:minmax(360px,.72fr) minmax(0,1.28fr); }
 }
+
+.hpsr-detail-back { display: none; }
+
+@media (width < 1280px) {
+  [data-list-view="details"] .hpsr-list-pane,
+  [data-list-view="list"] .hpsr-detail-pane { display: none; }
+  .hpsr-detail-back { display: inline-flex; scroll-margin-top: 4rem; }
+}

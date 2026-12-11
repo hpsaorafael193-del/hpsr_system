@@ -3,7 +3,8 @@
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { StyledSelect } from "@/components/ui/StyledSelect";
 import { useMemo, useState } from "react";
-import { Bone, BookOpen, Bookmark, FileText, FlaskConical, Info,
+import { useListDetails } from "@/lib/use-list-details";
+import { ArrowLeft, Bone, BookOpen, Bookmark, FileText, FlaskConical, Info,
   Leaf, Pill, Search, Sparkles, Stethoscope, Syringe, TriangleAlert, Waves, Zap } from "lucide-react";
 import styles from "./PharmaGuideClient.module.css";
 
@@ -371,6 +372,7 @@ export function PharmaGuideClient() {
   const [sort, setSort] = useState("asc");
   const [marked, setMarked] = useState<string[]>([]);
   const [alternativesOpen, setAlternativesOpen] = useState(false);
+  const { detailsOpen, openDetails, closeDetails, backButtonRef } = useListDetails();
 
   const filtered = useMemo(() => {
     const normalizedQuery = normalizeSearch(query);
@@ -394,13 +396,13 @@ export function PharmaGuideClient() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-list-view={detailsOpen && selectedMedication ? "details" : "list"}>
       <header className={styles.header}>
         <span className={styles.headerIcon}><Pill size={26} /></span>
         <div><h1>Guia farmacêutico</h1><p>Informações para apoiar seus atendimentos.</p></div>
       </header>
 
-      <section className={styles.filters} aria-label="Busca e filtros de medicamentos">
+      <section className={styles.filters + " hpsr-list-pane"} aria-label="Busca e filtros de medicamentos">
         <label className={styles.search}><Search size={21} aria-hidden="true" />
           <input value={query} onChange={(event) => { setQuery(event.target.value); setAlternativesOpen(false); }}
             aria-label="Buscar medicamento, referência, alergia ou dor" placeholder="Buscar medicamento, alergia, dor..." />
@@ -417,7 +419,7 @@ export function PharmaGuideClient() {
       </section>
 
       <div className={styles.workspace}>
-        <section className={styles.listPanel} aria-label="Medicamentos">
+        <section className={styles.listPanel + " hpsr-list-pane"} aria-label="Medicamentos">
           <header className={styles.listHeader}>
             <h2>Medicamentos <span>{filtered.length} itens</span></h2>
             <label><span className="sr-only">Ordenar medicamentos</span>
@@ -428,8 +430,8 @@ export function PharmaGuideClient() {
           </header>
           <div className={styles.list}>
             {filtered.map((item) => <div key={item.name} className={`${styles.row} ${selectedMedication?.name === item.name ? styles.selected : ""}`}>
-              <button type="button" className={styles.medicationButton} onClick={() => selectMedication(item)}
-                aria-pressed={selectedMedication?.name === item.name} aria-label={`Ver detalhes de ${item.name}`}>
+              <button type="button" className={styles.medicationButton} onClick={(event) => { selectMedication(item); openDetails(event.currentTarget); }}
+                aria-controls="medication-details" aria-pressed={selectedMedication?.name === item.name} aria-label={`Ver detalhes de ${item.name}`}>
                 <span className={styles.pillIcon}><Pill size={23} /></span>
                 <span className={styles.medicationName}><strong>{item.name}</strong><span>Referência: {item.realName}</span></span>
                 {categoryBadge(item)}
@@ -443,7 +445,10 @@ export function PharmaGuideClient() {
           </div>
         </section>
 
-        <article className={styles.details} aria-label="Detalhes do medicamento">
+        <article id="medication-details" className={styles.details + " hpsr-detail-pane"} aria-label="Detalhes do medicamento">
+          <button ref={backButtonRef} type="button" onClick={closeDetails} className="hpsr-detail-back hpsr-button-soft mb-4 self-start gap-2">
+            <ArrowLeft size={16} aria-hidden="true" /> Voltar à lista de medicamentos
+          </button>
           {selectedMedication ? <>
             <header className={styles.detailHeader}>
               <p className={styles.eyebrow}><Pill size={22} /> Medicamento do RP</p>

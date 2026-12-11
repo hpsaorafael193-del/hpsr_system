@@ -112,7 +112,7 @@
 /* Responsividade: preserva fontes, espaçamentos e visual do desktop. */
 .medicationName strong { overflow-wrap: anywhere; }
 .list, .details { overscroll-behavior-y: auto; }
-@media (min-width: 641px) and (max-width: 1150px) {
+@media (min-width: 641px) and (width < 1280px) {
   .page { height: auto; min-height: 0; }
   .header { padding-top: 58px; padding-right: 18px; }
   .workspace { grid-template-columns: minmax(0, 1fr); min-height: 0; }

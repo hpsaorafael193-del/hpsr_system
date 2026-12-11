@@ -15,6 +15,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
+  ArrowLeft,
   Archive,
   ClipboardPlus,
   FileClock,
@@ -45,6 +46,7 @@ import {
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { useCurrentUserProfile } from "@/components/auth/CurrentUserProfileProvider";
 import { usePatientSelection } from "@/components/patients/PatientSelectionProvider";
+import { useListDetails } from "@/lib/use-list-details";
 import { notifyPatientRegistryUpdated } from "@/lib/patient-sync";
 import { hpsrAlert, hpsrConfirm } from "@/components/ui/HpsrDialogProvider";
 import { hpsrSuccess } from "@/components/ui/HpsrToastProvider";
@@ -181,6 +183,7 @@ export default function RecordsPage() {
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>(initialTimelineEvents);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPassport, setSelectedPassport] = useState("");
+  const { detailsOpen, openDetails, closeDetails, backButtonRef } = useListDetails();
   const [activeTab, setActiveTab] = useState<RecordTab>("geral");
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [isClinicalRecordOpen, setIsClinicalRecordOpen] = useState(false);
@@ -733,6 +736,7 @@ export default function RecordsPage() {
 
     setPatients((current) => current.filter((item) => item.passport !== patient.passport));
     setTimelineEvents((current) => current.filter((item) => item.patientPassport !== patient.passport));
+    closeDetails();
     setSelectedPassport("");
     selectSharedPatient(null);
     setActiveTab("geral");
@@ -960,6 +964,7 @@ export default function RecordsPage() {
     setSearchTerm("");
     setActiveTab("geral");
     setIsRegisterOpen(false);
+    openDetails();
   }
 
   async function handleEditPatient(data: { name: string; passport: string; age: string; birthDate: string; sex: string; bloodType: string; cityPhone: string; discord: string; followUp: string }) {
@@ -1080,7 +1085,7 @@ export default function RecordsPage() {
   }
 
   return (
-    <div className="hpsr-page hpsr-records-restored min-w-0 gap-2 [overflow-wrap:anywhere] xl:h-[calc(100dvh-2.4rem)] xl:min-h-0 xl:overflow-hidden">
+    <div data-list-view={detailsOpen && selectedPatient ? "details" : "list"} className="hpsr-page hpsr-records-restored min-w-0 gap-2 [overflow-wrap:anywhere] xl:h-[calc(100dvh-2.4rem)] xl:min-h-0 xl:overflow-hidden">
       <PageHeader
         eyebrow="Prontuários"
         title="Prontuários"
@@ -1088,7 +1093,7 @@ export default function RecordsPage() {
       />
 
       <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[18px] border border-[#d5b69b] bg-[#efdecd] shadow-[0_14px_34px_rgba(79,42,21,0.06)]">
-        <div className="hpsr-dark-section-header hpsr-records-dark-header shrink-0 border-b border-[#ccb095] px-4 py-3">
+        <div className="hpsr-list-pane hpsr-dark-section-header hpsr-records-dark-header shrink-0 border-b border-[#ccb095] px-4 py-3">
           <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(430px,0.62fr)] xl:items-center">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-hpsr-border bg-white px-2.5 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-hpsr-wine">
@@ -1164,7 +1169,7 @@ export default function RecordsPage() {
         </div>
 
         <div className="grid min-h-0 flex-1 gap-3 overflow-hidden p-3 xl:h-full xl:grid-cols-[minmax(330px,0.38fr)_minmax(0,1fr)] xl:items-stretch">
-          <div className="flex min-h-0 flex-col overflow-hidden rounded-[16px] border border-[#d6bda6] bg-[#f3e7da] xl:h-full xl:max-h-full">
+          <div className="hpsr-list-pane flex min-h-0 flex-col overflow-hidden rounded-[16px] border border-[#d6bda6] bg-[#f3e7da] xl:h-full xl:max-h-full">
             <div className="shrink-0 border-b border-hpsr-border bg-[#f9efe4] px-3.5 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -1204,7 +1209,9 @@ export default function RecordsPage() {
                     <div className="flex h-full items-center gap-2 px-3 py-2.5 pl-3.5">
                       <button
                         type="button"
-                        onClick={() => {
+                        aria-controls="patient-record-details"
+                        onClick={(event) => {
+                          openDetails(event.currentTarget);
                           setSelectedPassport(patient.passport);
                           selectSharedPatient({ name: patient.name, passport: patient.passport, age: patient.age, bloodType: patient.bloodType, cityPhone: patient.cityPhone });
                           setActiveTab("geral");
@@ -1259,8 +1266,11 @@ export default function RecordsPage() {
           </div>
 
           {selectedPatient ? (
-            <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[16px] border border-[#dfcbbb] bg-[#fcf7f1] xl:h-full xl:max-h-full">
+            <div id="patient-record-details" className="hpsr-detail-pane flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[16px] border border-[#dfcbbb] bg-[#fcf7f1] xl:h-full xl:max-h-full">
               <div className="z-20 shrink-0 border-b border-hpsr-border bg-[linear-gradient(135deg,#fffdf9_0%,#f4e7dc_100%)] px-3.5 py-3 shadow-[0_8px_18px_rgba(79,42,21,0.05)]">
+                <button ref={backButtonRef} type="button" onClick={closeDetails} className="hpsr-detail-back hpsr-button-soft mb-3 gap-2 text-xs">
+                  <ArrowLeft size={16} aria-hidden="true" /> Voltar à lista de pacientes
+                </button>
                 <div className="flex flex-col gap-3">
                   <div className="flex min-w-0 flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
                     <div className="min-w-0 flex-1">
@@ -1310,7 +1320,7 @@ export default function RecordsPage() {
 
                 </div>
 
-                <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
+                <div className="mt-3 flex flex-wrap gap-1.5 pb-1 xl:flex-nowrap xl:overflow-x-auto [scrollbar-width:thin]">
                   {tabs.map((tab) => {
                     const count = tabCounts[tab.id];
                     return (
@@ -1355,7 +1365,7 @@ export default function RecordsPage() {
               </div>
             </div>
           ) : (
-            <div className="flex min-h-[420px] items-center justify-center rounded-[16px] border border-dashed border-hpsr-border bg-[#fff8f0] p-3.5 text-center">
+            <div id="patient-record-details" className="hpsr-detail-pane flex min-h-[420px] items-center justify-center rounded-[16px] border border-dashed border-hpsr-border bg-[#fff8f0] p-3.5 text-center">
               <div className="max-w-md">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-hpsr-border bg-white text-hpsr-wine shadow-sm">
                   <Search size={25} />
